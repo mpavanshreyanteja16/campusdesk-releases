@@ -512,48 +512,6 @@
       pointer-events: none;
     }
 
-    /* ---------- Interactive Phone Preview Modal (Only runs when opened!) ---------- */
-    #phoneModal {
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.24s ease;
-    }
-    #phoneModal.open {
-      opacity: 1;
-      pointer-events: auto;
-    }
-    .phone-frame {
-      width: 344px;
-      height: min(710px, 84vh);
-      border-radius: 44px;
-      padding: 11px;
-      background: linear-gradient(145deg, #2a2422, #121010 55%, #2b2421);
-      box-shadow: 0 36px 90px rgba(0, 0, 0, 0.75), inset 0 0 0 2px rgba(255, 240, 210, 0.16);
-      position: relative;
-      display: flex;
-      flex-direction: column;
-    }
-    .phone-notch {
-      position: absolute;
-      top: 17px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 96px;
-      height: 22px;
-      border-radius: 999px;
-      background: #0d0b0b;
-      z-index: 5;
-      pointer-events: none;
-    }
-    #phonePreviewFrame {
-      width: 100%;
-      height: 100%;
-      border: 0;
-      border-radius: 34px;
-      background: #2b1a14;
-      overflow: hidden;
-    }
-
     #progressLine {
       position: fixed;
       top: 0;
@@ -859,10 +817,6 @@
         <i data-lucide="volume-x" class="w-4 h-4" id="sndOff"></i>
         <i data-lucide="volume-2" class="w-4 h-4 hidden" id="sndOn" style="color:#fde68a;"></i>
       </button>
-      <button type="button" id="phonePreviewBtn" class="hidden sm:inline-flex mini-glass px-3.5 py-1.5 rounded-full text-xs font-semibold cursor-pointer hover:bg-white/20 items-center gap-1.5">
-        <i data-lucide="smartphone" class="w-3.5 h-3.5" style="color:#fde68a;"></i>
-        <span>Phone view</span>
-      </button>
       <button type="button" data-open-notify class="hidden md:inline-flex mini-glass px-3.5 py-1.5 rounded-full text-xs font-semibold cursor-pointer hover:bg-white/20">
         Notify me
       </button>
@@ -1094,12 +1048,6 @@
           Everything at Amaravati.<br/>
           <span class="italic" style="color: #fde68a;">Together soon.</span>
         </h2>
-        <div class="mt-7 flex flex-wrap items-center justify-center gap-3">
-          <button type="button" id="openPhoneBtn2" class="hidden sm:inline-flex btn-cream px-6 py-3 rounded-full text-xs sm:text-sm font-extrabold border-0 cursor-pointer items-center gap-2">
-            <i data-lucide="smartphone" class="w-4 h-4"></i>
-            <span>Test Phone Preview</span>
-          </button>
-        </div>
       </div>
     </section>
 
@@ -1185,23 +1133,8 @@
     </div>
   </div>
 
-  <!-- Interactive Phone Preview Modal (Opens on click — ZERO auto-open double lag!) -->
-  <div id="phoneModal" class="fixed inset-0 z-[80] flex flex-col items-center justify-center p-4" style="background: radial-gradient(circle at top, #2e1c14 0%, #140c08 100%);" role="dialog" aria-modal="true" aria-label="Phone Preview">
-    <div class="flex items-center gap-3 mb-3">
-      <span class="text-xs font-bold uppercase tracking-widest" style="color:#fde68a;">CampusDesk · Phone Preview</span>
-      <button type="button" id="closePhoneModalBtn" class="mini-glass px-3.5 py-1.5 rounded-full text-xs font-bold cursor-pointer hover:bg-white/20">Close ✕</button>
-    </div>
-    <div class="phone-frame">
-      <div class="phone-notch"></div>
-      <iframe id="phonePreviewFrame" title="CampusDesk Mobile Preview"></iframe>
-    </div>
-    <p class="text-[11px] mt-3 opacity-80" style="color:#fff8ed;">Test scrolling, features, developer spotlight &amp; Hold 3s right inside the phone!</p>
-  </div>
-
   <script>
-    const INITIAL_DOC_HTML = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
     const REDUCED_MOTION = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const IS_IFRAME = window.self !== window.top;
     const IS_TOUCH = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
 
     // Render static Lucide icons once on load
@@ -1511,8 +1444,7 @@
     // ---------- Sky Canvas (Birds, Dust, Sparks & Bee Pollen — Zero DOM Thrash!) ----------
     const skyCanvas = document.getElementById('skyCanvas');
     const ctx = skyCanvas.getContext('2d');
-    const phoneModal = document.getElementById('phoneModal');
-    const isPaused = () => document.hidden || (phoneModal && phoneModal.classList.contains('open'));
+    const isPaused = () => document.hidden;
 
     let skyRAF = null;
     function resizeCanvases() {
@@ -1595,7 +1527,7 @@
     }
 
     document.addEventListener('click', (e) => {
-      if (e.target.closest('button, a, input, #notifyModal, #phoneModal, .feat-chip, .vote-chip, .dev-person')) return;
+      if (e.target.closest('button, a, input, #notifyModal, .feat-chip, .vote-chip, .dev-person')) return;
       spawnBurst(e.clientX / window.innerWidth, e.clientY / window.innerHeight, 12);
     });
 
@@ -1757,13 +1689,11 @@
     }, { threshold: 0.08 });
     document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
 
-    // ---------- Modals (Notify & On-Demand Phone Preview) ----------
+    // ---------- Notify Modal ----------
     const notifyModal = document.getElementById('notifyModal');
-    const phoneFrame = document.getElementById('phonePreviewFrame');
 
     function syncBodyModalLock() {
-      const anyOpen = notifyModal.classList.contains('open') || phoneModal.classList.contains('open');
-      document.body.classList.toggle('modal-open', anyOpen);
+      document.body.classList.toggle('modal-open', notifyModal.classList.contains('open'));
     }
 
     const openNotifyModal = () => { notifyModal.classList.add('open'); syncBodyModalLock(); };
@@ -1772,50 +1702,8 @@
     document.getElementById('closeModalBtn').addEventListener('click', closeNotifyModal);
     notifyModal.addEventListener('click', (e) => { if (e.target === notifyModal) closeNotifyModal(); });
 
-    function openPhonePreview() {
-      if (location.protocol === 'http:' || location.protocol === 'https:') {
-        const url = new URL(window.location.href);
-        url.searchParams.set('preview', '1');
-        phoneFrame.src = url.toString();
-      } else {
-        phoneFrame.srcdoc = INITIAL_DOC_HTML.replace(
-          'id="phoneModal" class="fixed',
-          'id="phoneModal" style="display:none" class="fixed'
-        );
-      }
-      phoneModal.classList.add('open');
-      syncBodyModalLock();
-    }
-    function closePhonePreview() {
-      phoneModal.classList.remove('open');
-      syncBodyModalLock();
-      resumeLoops();
-      setTimeout(() => {
-        if (!phoneModal.classList.contains('open')) {
-          phoneFrame.removeAttribute('src');
-          phoneFrame.removeAttribute('srcdoc');
-        }
-      }, 250);
-    }
-
-    const pb1 = document.getElementById('phonePreviewBtn');
-    const pb2 = document.getElementById('openPhoneBtn2');
-    const pbc = document.getElementById('closePhoneModalBtn');
-    if (IS_IFRAME || new URLSearchParams(location.search).has('preview')) {
-      if (pb1) pb1.style.display = 'none';
-      if (pb2) pb2.style.display = 'none';
-    } else {
-      if (pb1) pb1.addEventListener('click', openPhonePreview);
-      if (pb2) pb2.addEventListener('click', openPhonePreview);
-      if (pbc) pbc.addEventListener('click', closePhonePreview);
-      phoneModal.addEventListener('click', (e) => { if (e.target === phoneModal) closePhonePreview(); });
-    }
-
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') {
-        if (notifyModal.classList.contains('open')) closeNotifyModal();
-        if (phoneModal.classList.contains('open')) closePhonePreview();
-      }
+      if (e.key === 'Escape' && notifyModal.classList.contains('open')) closeNotifyModal();
     });
 
     // ---------- Copy & Share ----------
